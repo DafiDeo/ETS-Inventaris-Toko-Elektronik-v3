@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Transaksi{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h4 mb-1 fw-bold">Riwayat Transaksi</h1>
+        <p class="text-secondary mb-0">
+            Seluruh riwayat barang masuk dan keluar{% if current_user.is_admin %},
+            lengkap dengan pengelolaan transaksi salah catat{% endif %}.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('transaksi.barang_masuk') }}" class="btn btn-outline-success">
+            <i class="bi bi-box-arrow-in-down"></i> Barang Masuk
+        </a>
+        <a href="{{ url_for('transaksi.barang_keluar') }}" class="btn btn-outline-danger">
+            <i class="bi bi-box-arrow-up"></i> Barang Keluar
+        </a>
+    </div>
+</div>
+
+<!-- ===== Filter riwayat ===== -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{{ url_for('transaksi.riwayat_transaksi') }}" class="row g-2 align-items-end">
+            <div class="col-12 col-md-3">
+                <label for="q" class="form-label small fw-semibold">Cari Barang</label>
+                <input type="text" id="q" name="q" value="{{ q }}" class="form-control" placeholder="nama atau kode barang">
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="jenis" class="form-label small fw-semibold">Jenis</label>
+                <select id="jenis" name="jenis" class="form-select">
+                    <option value="">Semua</option>
+                    <option value="masuk" {% if jenis == 'masuk' %}selected{% endif %}>Masuk</option>
+                    <option value="keluar" {% if jenis == 'keluar' %}selected{% endif %}>Keluar</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="tanggal_dari" class="form-label small fw-semibold">Dari Tanggal</label>
+                <input type="date" id="tanggal_dari" name="tanggal_dari" class="form-control" value="{{ tanggal_dari }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label for="tanggal_sampai" class="form-label small fw-semibold">Sampai Tanggal</label>
+                <input type="date" id="tanggal_sampai" name="tanggal_sampai" class="form-control" value="{{ tanggal_sampai }}">
+            </div>
+            <div class="col-6 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i> Terapkan</button>
+                <a href="{{ url_for('transaksi.riwayat_transaksi') }}" class="btn btn-outline-secondary" title="Bersihkan filter">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== Tabel riwayat ===== -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-primary"></i>Riwayat Transaksi</span>
+        <span class="text-secondary small">Menampilkan {{ riwayat|length }} transaksi terbaru</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Tanggal</th>
+                        <th>Jenis</th>
+                        <th>Barang</th>
+                        <th>Jumlah</th>
+                        <th>Petugas</th>
+                        <th>Keterangan</th>
+                        {% if current_user.is_admin %}<th class="text-center">Aksi</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if riwayat %}
+                        {% for t in riwayat %}
+                        <tr>
+                            <td class="text-secondary">#{{ t['id'] }}</td>
+                            <td class="text-nowrap">{{ t['tanggal'] }}</td>
+                            <td>
+                                <span class="badge {{ 'text-bg-success' if t['jenis'] == 'masuk' else 'text-bg-danger' }}">
+                                    <i class="bi {{ 'bi-box-arrow-in-down' if t['jenis'] == 'masuk' else 'bi-box-arrow-up' }}"></i>
+                                    {{ t['jenis']|upper }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ t['nama_barang'] }}</div>
+                                <small class="text-secondary">{{ t['kode_barang'] }}</small>
+                            </td>
+                            <td>
+                                <span class="badge {{ 'text-bg-success' if t['jenis'] == 'masuk' else 'text-bg-danger' }}">
+                                    {{ '+' if t['jenis'] == 'masuk' else '-' }}{{ t['jumlah'] }}
+                                </span>
+                            </td>
+                            <td class="small">
+                                {% if t['pencatat'] %}<span class="badge text-bg-light border">{{ t['pencatat'] }}</span>{% else %}<span class="text-secondary">&mdash;</span>{% endif %}
+                            </td>
+                            <td class="small">{{ t['keterangan'] or '-' }}</td>
+                            {% if current_user.is_admin %}
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Hapus transaksi (stok dikoreksi otomatis)"
+                                        data-bs-toggle="modal" data-bs-target="#modal-hapus-transaksi"
+                                        data-id="{{ t['id'] }}" data-nama="{{ t['nama_barang'] }}"
+                                        data-jumlah="{{ t['jumlah'] }}" data-jenis="{{ t['jenis'] }}"
+                                        data-url="{{ url_for('transaksi.hapus_transaksi', transaksi_id=t['id']) }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="{% if current_user.is_admin %}8{% else %}7{% endif %}" class="text-center text-secondary py-5">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Tidak ada transaksi yang cocok dengan filter.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if current_user.is_admin %}
+<!-- ===== Modal konfirmasi hapus transaksi ===== -->
+<div class="modal fade" id="modal-hapus-transaksi" tabindex="-1" aria-labelledby="judul-modal-hapus-transaksi" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="judul-modal-hapus-transaksi">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>Hapus Transaksi #<span id="id-transaksi-hapus"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    Transaksi <strong id="jenis-transaksi-hapus"></strong> sejumlah
+                    <strong id="jumlah-transaksi-hapus"></strong> unit atas barang
+                    <strong id="nama-transaksi-hapus"></strong> akan dihapus.
+                </p>
+                <p class="mb-0 text-secondary small">
+                    <i class="bi bi-shield-check text-success me-1"></i>
+                    Stok barang akan <strong>dikoreksi otomatis</strong> agar tetap konsisten:
+                    transaksi masuk dihapus &rarr; stok dikurangi; transaksi keluar dihapus &rarr; stok dikembalikan.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <form method="post" id="form-hapus" action="">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Ya, Hapus &amp; Koreksi Stok</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

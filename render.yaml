@@ -1,0 +1,66 @@
+# ============================================================
+# Blueprint deployment Render — Sistem Informasi Inventaris
+#
+# Database: Supabase PostgreSQL (dibuat manual di supabase.com, lihat
+# DEPLOYMENT.md). Isi nilai DATABASE_URL di dashboard Render setelah
+# service dibuat (Environment -> DATABASE_URL), bukan di file ini,
+# agar kredensial tidak masuk repository.
+#
+# Deploy lewat blueprint (opsional): Dashboard Render -> New -> Blueprint
+# atau "render blueprint" pada repo. Tanpa blueprint: ikuti DEPLOYMENT.md.
+# ============================================================
+
+services:
+  - type: web
+    name: inventaris-barang
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn -c gunicorn.conf.py wsgi:app"
+    # Endpoint health check dipakai Render untuk memantau service
+    healthCheckPath: /health
+    envVars:
+      # Render memakai versi Python bawaan; tetap dikunci untuk konsistensi
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+      # URL Supabase PostgreSQL — WAJIB diisi manual di dashboard Render
+      # (sinkronisasi kredensial tidak disimpan dalam repository).
+      - key: DATABASE_URL
+        sync: false
+      # Kunci rahasia dibuat otomatis oleh Render saat pertama kali deploy
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      # Produksi: debug mati, cookie aman (Render menyediakan HTTPS)
+      - key: DEBUG
+        value: "0"
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: DB_SSLMODE
+        value: "require"
+      # Koneksi Supabase Transaction Pooler (port 6543) direkomendasikan
+      - key: DB_CONNECT_TIMEOUT
+        value: "10"
+      - key: DB_POOL_MIN
+        value: "1"
+      - key: DB_POOL_MAX
+        value: "8"
+      # Akun awal — WAJIB diganti setelah deploy pertama melalui menu
+      # Kelola Pengguna (atau isi nilai berbeda sebelum deploy pertama).
+      - key: ADMIN_USERNAME
+        value: "admin"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STAFF_PASSWORD
+        sync: false
+      # Data dummy tidak diisi pada PostgreSQL produksi
+      - key: SEED_DATA
+        value: "0"
+      - key: SHOW_DEMO_HINT
+        value: "0"
+      # Kapasitas server (plan free: 2 worker x 4 thread cukup)
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: WEB_THREADS
+        value: "4"

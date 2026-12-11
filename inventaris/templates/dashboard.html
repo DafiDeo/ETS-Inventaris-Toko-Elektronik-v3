@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h4 mb-1 fw-bold">Dashboard</h1>
+    <p class="text-secondary mb-0">Ringkasan kondisi inventaris barang per tanggal {{ tanggal_hari_ini }}.</p>
+</div>
+
+<!-- ===== Kartu ringkasan jumlah barang ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="ikon-stat bg-primary bg-opacity-10 text-primary"><i class="bi bi-box-seam"></i></span>
+                <div>
+                    <div class="text-secondary small fw-semibold">Total Jenis Barang</div>
+                    <div class="fs-3 fw-bold lh-1">{{ total_jenis_barang }}</div>
+                    <div class="text-secondary small">jenis barang tercatat</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="ikon-stat bg-info bg-opacity-10 text-info"><i class="bi bi-stack"></i></span>
+                <div>
+                    <div class="text-secondary small fw-semibold">Total Unit Barang</div>
+                    <div class="fs-3 fw-bold lh-1">{{ total_unit_barang }}</div>
+                    <div class="text-secondary small">unit keseluruhan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="ikon-stat bg-success bg-opacity-10 text-success"><i class="bi bi-box-arrow-in-down"></i></span>
+                <div>
+                    <div class="text-secondary small fw-semibold">Barang Masuk</div>
+                    <div class="fs-3 fw-bold lh-1">{{ total_barang_masuk }}</div>
+                    <div class="text-secondary small">unit diterima</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="ikon-stat bg-danger bg-opacity-10 text-danger"><i class="bi bi-box-arrow-up"></i></span>
+                <div>
+                    <div class="text-secondary small fw-semibold">Barang Keluar</div>
+                    <div class="fs-3 fw-bold lh-1">{{ total_barang_keluar }}</div>
+                    <div class="text-secondary small">unit dikeluarkan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Ringkasan notifikasi (integrasi modul Notifikasi & Peringatan Stok) ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <a href="{{ url_for('notifikasi.daftar_notifikasi') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="ikon-stat bg-primary bg-opacity-10 text-primary"><i class="bi bi-bell"></i></span>
+                    <div>
+                        <div class="text-secondary small fw-semibold">Notifikasi Belum Dibaca</div>
+                        <div class="fs-3 fw-bold lh-1">{{ ringkasan_notifikasi.total }}</div>
+                        <div class="text-secondary small">lihat semua notifikasi</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <a href="{{ url_for('notifikasi.daftar_notifikasi', kategori='stok_menipis') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="ikon-stat bg-warning bg-opacity-10 text-warning"><i class="bi bi-exclamation-triangle"></i></span>
+                    <div>
+                        <div class="text-secondary small fw-semibold">Stok Menipis</div>
+                        <div class="fs-3 fw-bold lh-1">{{ ringkasan_notifikasi.stok_menipis }}</div>
+                        <div class="text-secondary small">di bawah batas minimum</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <a href="{{ url_for('notifikasi.daftar_notifikasi', kategori='stok_habis') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="ikon-stat bg-danger bg-opacity-10 text-danger"><i class="bi bi-x-octagon"></i></span>
+                    <div>
+                        <div class="text-secondary small fw-semibold">Stok Habis</div>
+                        <div class="fs-3 fw-bold lh-1">{{ ringkasan_notifikasi.stok_habis }}</div>
+                        <div class="text-secondary small">perlu pengadaan segera</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <a href="{{ url_for('notifikasi.daftar_notifikasi', kategori='kondisi') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="ikon-stat bg-info bg-opacity-10 text-info"><i class="bi bi-wrench-adjustable"></i></span>
+                    <div>
+                        <div class="text-secondary small fw-semibold">Perlu Pemeriksaan</div>
+                        <div class="fs-3 fw-bold lh-1">{{ ringkasan_notifikasi.kondisi }}</div>
+                        <div class="text-secondary small">barang rusak ringan/berat</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- ===== Barang berdasarkan kondisi ===== -->
+<div class="row g-3 mb-4">
+    {% for item in ringkasan_kondisi %}
+    <div class="col-12 col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold">{{ item.kondisi }}</span>
+                    <span class="badge text-bg-{{ badge_kondisi(item.kondisi) }}">{{ item.jumlah_jenis }} jenis</span>
+                </div>
+                <div class="fs-2 fw-bold mb-2">{{ item.jumlah_unit }} <span class="fs-6 text-secondary fw-normal">unit</span></div>
+                <div class="progress" role="progressbar" aria-label="Proporsi {{ item.kondisi }}"
+                     aria-valuenow="{{ item.persen }}" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
+                    <div class="progress-bar bg-{{ badge_kondisi(item.kondisi) }}" style="width: {{ item.persen }}%;"></div>
+                </div>
+                <div class="text-secondary small mt-1">{{ item.persen }}% dari total jenis barang</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ===== Notifikasi terbaru + barang stok rendah + barang terbaru ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-xl-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="bi bi-bell text-primary me-2"></i>Notifikasi Terbaru</span>
+                <a href="{{ url_for('notifikasi.daftar_notifikasi') }}" class="btn btn-sm btn-outline-primary">
+                    Lihat Semua <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if notifikasi_terkini %}
+                    <ul class="list-group list-group-flush">
+                        {% for n in notifikasi_terkini %}
+                        <li class="list-group-item d-flex gap-3 align-items-start {{ 'bg-light' if n['status_baca'] == 0 else '' }}">
+                            <i class="bi {{ 'bi-exclamation-triangle-fill text-warning' if n['jenis'] == 'stok_menipis' or n['jenis'] == 'kondisi_ringan' else 'bi-x-circle-fill text-danger' if n['jenis'] == 'stok_habis' or n['jenis'] == 'kondisi_berat' else 'bi-info-circle text-secondary' }} mt-1"></i>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <span class="badge text-bg-{{ badge_jenis_notifikasi(n['jenis']) }}">{{ label_jenis_notifikasi(n['jenis']) }}</span>
+                                    <small class="text-secondary text-nowrap">{{ waktu_relatif(n['dibuat_pada']) }}</small>
+                                </div>
+                                <div class="small mt-1">{{ n['pesan'] }}</div>
+                            </div>
+                            {% if n['status_baca'] == 0 %}
+                            <form method="post" action="{{ url_for('notifikasi.tandai_dibaca', notifikasi_id=n['id']) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Tandai sudah dibaca">
+                                    <i class="bi bi-check2"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="p-4 text-center text-secondary">
+                        <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
+                        Belum ada notifikasi. Peringatan stok muncul otomatis setelah transaksi barang masuk/keluar.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3 fw-semibold">
+                <i class="bi bi-exclamation-triangle text-warning me-2"></i>Barang Stok Rendah (&le; batas minimum per barang)
+            </div>
+            <div class="card-body p-0">
+                {% if barang_stok_rendah %}
+                    <ul class="list-group list-group-flush">
+                        {% for b in barang_stok_rendah %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold small">{{ b['nama_barang'] }}</div>
+                                <small class="text-secondary">{{ b['kode_barang'] }} &mdash; {{ b['lokasi'] }}</small>
+                            </div>
+                            <span class="badge {{ 'text-bg-danger' if b['jumlah_stok'] == 0 else 'text-bg-warning' }}">
+                                {{ b['jumlah_stok'] }} unit
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="p-3 small text-secondary">
+                        Segera lakukan <a href="{{ url_for('transaksi.barang_masuk') }}">transaksi barang masuk</a> untuk melengkapi stok.
+                    </div>
+                {% else %}
+                    <div class="p-4 text-center text-secondary">
+                        <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
+                        Semua stok barang dalam kondisi aman.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Barang terbaru ditambahkan ===== -->
+<div class="row g-3">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-primary"></i>Barang Terbaru Ditambahkan</span>
+                <a href="{{ url_for('barang.data_barang') }}" class="btn btn-sm btn-outline-primary">
+                    Lihat Semua <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nama Barang</th>
+                                <th>Kategori</th>
+                                <th>Lokasi</th>
+                                <th>Stok</th>
+                                <th>Batas Minimum</th>
+                                <th>Kondisi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if barang_terbaru %}
+                                {% for b in barang_terbaru %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ b['nama_barang'] }}</div>
+                                        <small class="text-secondary">{{ b['kode_barang'] }}</small>
+                                    </td>
+                                    <td>{{ b['kategori'] }}</td>
+                                    <td>{{ b['lokasi'] }}</td>
+                                    <td>
+                                        <span class="badge {{ 'text-bg-danger' if b['jumlah_stok'] == 0 else 'text-bg-warning' if b['jumlah_stok'] <= b['stok_minimum'] else 'text-bg-success' }}">
+                                            {{ b['jumlah_stok'] }}
+                                        </span>
+                                    </td>
+                                    <td>{{ b['stok_minimum'] }} unit</td>
+                                    <td><span class="badge text-bg-{{ badge_kondisi(b['kondisi']) }}">{{ b['kondisi'] }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-secondary py-4">
+                                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                        Belum ada data barang. {% if current_user.is_admin %}<a href="{{ url_for('barang.tambah_barang') }}">Tambahkan barang pertama</a>{% else %}Hubungi admin untuk menambah barang.{% endif %}
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Akses Ditolak{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center py-5">
+    <div class="text-center">
+        <i class="bi bi-shield-lock fs-1 text-danger d-block mb-3"></i>
+        <h1 class="h3 fw-bold">403 &mdash; Akses Ditolak</h1>
+        <p class="text-secondary mb-4">
+            Maaf, Anda tidak memiliki hak akses ke halaman ini.<br>
+            Fitur tersebut hanya tersedia untuk pengguna ber-role <span class="badge text-bg-danger">ADMIN</span>.
+            Silakan hubungi administrator jika Anda merasa ini keliru.
+        </p>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

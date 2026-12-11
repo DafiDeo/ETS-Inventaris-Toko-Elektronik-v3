@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Tambah Pengguna' if mode == 'tambah' else 'Edit Pengguna' }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h4 mb-1 fw-bold">{{ 'Registrasi Pengguna Baru' if mode == 'tambah' else 'Edit Data Pengguna' }}</h1>
+        <p class="text-secondary mb-0">
+            Lengkapi kolom bertanda <span class="text-danger fw-bold">*</span> yang wajib diisi.
+            {% if mode == 'edit' %}Biarkan password kosong bila tidak ingin mengubahnya.{% endif %}
+        </p>
+    </div>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('auth.daftar_pengguna') }}">Kelola Pengguna</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ 'Tambah' if mode == 'tambah' else 'Edit' }}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3 fw-semibold">
+        <i class="bi bi-person-plus text-primary me-2"></i>
+        {{ 'Formulir Registrasi Pengguna' if mode == 'tambah' else 'Formulir Perubahan Data Pengguna' }}
+    </div>
+    <div class="card-body p-4">
+        <form method="post" class="form-validasi" novalidate
+              action="{{ url_for('auth.tambah_pengguna') if mode == 'tambah' else url_for('auth.edit_pengguna', pengguna_id=pengguna_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="username" name="username" required
+                           value="{{ nilai['username'] }}" placeholder="contoh: budi.santoso">
+                    <div class="form-text">3-30 karakter; hanya huruf, angka, titik, garis bawah.</div>
+                    <div class="invalid-feedback">Username wajib diisi sesuai ketentuan.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="nama_lengkap" class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap" required
+                           value="{{ nilai['nama_lengkap'] }}" placeholder="contoh: Budi Santoso">
+                    <div class="invalid-feedback">Nama lengkap wajib diisi.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="email" class="form-label">Email (opsional)</label>
+                    <input type="email" class="form-control" id="email" name="email"
+                           value="{{ nilai['email'] }}" placeholder="contoh: budi@kantor.id">
+                    <div class="invalid-feedback">Format email tidak valid.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="role" class="form-label">Role / Hak Akses <span class="text-danger">*</span></label>
+                    <select class="form-select" id="role" name="role" required>
+                        <option value="" {% if not nilai['role'] %}selected{% endif %}>-- Pilih Role --</option>
+                        <option value="admin" {% if nilai['role'] == 'admin' %}selected{% endif %}>
+                            Admin &mdash; akses penuh (barang, pengguna, transaksi, laporan)
+                        </option>
+                        <option value="staff" {% if nilai['role'] == 'staff' %}selected{% endif %}>
+                            Staff &mdash; transaksi masuk/keluar &amp; lihat inventaris
+                        </option>
+                    </select>
+                    <div class="invalid-feedback">Role wajib dipilih.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="password" class="form-label">
+                        Password {% if mode == 'tambah' %}<span class="text-danger">*</span>{% else %}(kosongkan bila tidak diubah){% endif %}
+                    </label>
+                    <input type="password" class="form-control" id="password" name="password"
+                           {% if mode == 'tambah' %}required{% endif %}
+                           autocomplete="new-password" placeholder="minimal 8 karakter">
+                    <div class="invalid-feedback">Password minimal 8 karakter.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="konfirmasi_password" class="form-label">Konfirmasi Password</label>
+                    <input type="password" class="form-control" id="konfirmasi_password" name="konfirmasi_password"
+                           autocomplete="new-password" placeholder="ulangi password">
+                    <div class="invalid-feedback">Konfirmasi password tidak sama.</div>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="aktif" name="aktif" value="1"
+                               {% if mode == 'tambah' or nilai['aktif'] %}checked{% endif %}>
+                        <label class="form-check-label" for="aktif">
+                            Akun aktif (pengguna nonaktif tidak dapat login)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> {{ 'Simpan' if mode == 'tambah' else 'Simpan Perubahan' }}
+                </button>
+                <a href="{{ url_for('auth.daftar_pengguna') }}" class="btn btn-outline-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

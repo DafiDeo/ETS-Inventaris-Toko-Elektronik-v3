@@ -1,0 +1,18 @@
+# Virtual environment
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment variables (berisi kunci rahasia — JANGAN di-commit)
+.env
+
+# Database lokal (dibuat ulang otomatis saat aplikasi dijalankan)
+inventaris.db
+*.db
+
+# Log
+*.log

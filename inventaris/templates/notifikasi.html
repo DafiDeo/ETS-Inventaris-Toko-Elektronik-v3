@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Notifikasi{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h4 mb-1 fw-bold">Notifikasi &amp; Peringatan Stok</h1>
+        <p class="text-secondary mb-0">
+            Pemantauan otomatis stok menipis, stok habis, dan kondisi barang berdasarkan transaksi nyata.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="post" action="{{ url_for('notifikasi.tandai_semua_dibaca') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="kategori" value="{{ kategori }}">
+            <button type="submit" class="btn btn-outline-primary" {% if ringkasan.total == 0 %}disabled{% endif %}>
+                <i class="bi bi-check2-all"></i> Tandai Semua Dibaca
+            </button>
+        </form>
+        {% if current_user.is_admin %}
+        <form method="post" action="{{ url_for('notifikasi.periksa_sekarang') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-arrow-repeat"></i> Periksa Sekarang
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ===== Kartu ringkasan notifikasi (A. Dashboard Notifikasi) ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <a href="{{ url_for('notifikasi.daftar_notifikasi') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 border-start border-4 border-primary {{ 'bg-primary bg-opacity-10' if kategori == 'semua' }}">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="ikon-stat bg-primary bg-opacity-10 text-primary"><i class="bi bi-bell"></i></span>
+                    <div>
+                        <div class="text-secondary small fw-semibold">Belum Dibaca</div>
+                        <div class="fs-3 fw-bold lh-1">{{ ringkasan.total }}</div>
+                        <div class="text-secondary small">total notifikasi</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a href="{{ url_for('notifikasi.daftar_notifikasi', kategori='stok_menipis') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 border-start border-4 border-warning {{ 'bg-warning bg-opacity-10' if kategori == 'stok_menipis' }}">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="ikon-stat bg-warning bg-opacity-10 text-warning"><i class="bi bi-exclamation-triangle"></i></span>
+                    <div>
+                        <div class="text-secondary small fw-semibold">Stok Menipis</div>
+                        <div class="fs-3 fw-bold lh-1">{{ ringkasan.stok_menipis }}</div>
+                        <div class="text-secondary small">barang &le; batas minimum</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a href="{{ url_for('notifikasi.daftar_notifikasi', kategori='stok_habis') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 border-start border-4 border-danger {{ 'bg-danger bg-opacity-10' if kategori == 'stok_habis' }}">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="ikon-stat bg-danger bg-opacity-10 text-danger"><i class="bi bi-x-octagon"></i></span>
+                    <div>
+                        <div class="text-secondary small fw-semibold">Stok Habis</div>
+                        <div class="fs-3 fw-bold lh-1">{{ ringkasan.stok_habis }}</div>
+                        <div class="text-secondary small">barang perlu pengadaan</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-xl-3">
+        <a href="{{ url_for('notifikasi.daftar_notifikasi', kategori='kondisi') }}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 border-start border-4 border-info {{ 'bg-info bg-opacity-10' if kategori == 'kondisi' }}">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="ikon-stat bg-info bg-opacity-10 text-info"><i class="bi bi-wrench-adjustable"></i></span>
+                    <div>
+                        <div class="text-secondary small fw-semibold">Kondisi Barang</div>
+                        <div class="fs-3 fw-bold lh-1">{{ ringkasan.kondisi }}</div>
+                        <div class="text-secondary small">perlu diperiksa/diperbaiki</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- ===== Filter notifikasi ===== -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{{ url_for('notifikasi.daftar_notifikasi') }}" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="q" class="form-label small fw-semibold">Cari Nama / Kode Barang</label>
+                <input type="text" id="q" name="q" value="{{ q }}" class="form-control" placeholder="contoh: laptop atau INV-001">
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="kategori" class="form-label small fw-semibold">Kategori Notifikasi</label>
+                <select id="kategori" name="kategori" class="form-select">
+                    <option value="semua" {% if kategori == 'semua' %}selected{% endif %}>Semua Kategori</option>
+                    <option value="stok_menipis" {% if kategori == 'stok_menipis' %}selected{% endif %}>Stok Menipis</option>
+                    <option value="stok_habis" {% if kategori == 'stok_habis' %}selected{% endif %}>Stok Habis</option>
+                    <option value="kondisi" {% if kategori == 'kondisi' %}selected{% endif %}>Kondisi Barang</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="status" class="form-label small fw-semibold">Status Baca</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="" {% if not status %}selected{% endif %}>Semua Status</option>
+                    <option value="belum" {% if status == 'belum' %}selected{% endif %}>Belum Dibaca</option>
+                    <option value="sudah" {% if status == 'sudah' %}selected{% endif %}>Sudah Dibaca</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel"></i> Terapkan</button>
+                <a href="{{ url_for('notifikasi.daftar_notifikasi') }}" class="btn btn-outline-secondary" title="Bersihkan filter">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== Riwayat notifikasi ===== -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-primary"></i>Riwayat Notifikasi</span>
+        <span class="text-secondary small">{{ total }} notifikasi &mdash; halaman {{ page }} dari {{ total_halaman }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Jenis Peringatan</th>
+                        <th>Kode</th>
+                        <th>Nama Barang</th>
+                        <th>Keterangan</th>
+                        <th>Status</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if daftar_notifikasi %}
+                        {% for n in daftar_notifikasi %}
+                        <tr class="{{ 'table-light' if n['status_baca'] == 0 else '' }}">
+                            <td class="text-nowrap">
+                                <div class="small fw-semibold">{{ n['dibuat_pada'] }}</div>
+                                <div class="text-secondary small">{{ waktu_relatif(n['dibuat_pada']) }}</div>
+                            </td>
+                            <td>
+                                <span class="badge text-bg-{{ badge_jenis_notifikasi(n['jenis']) }}">
+                                    {{ label_jenis_notifikasi(n['jenis']) }}
+                                </span>
+                            </td>
+                            <td><span class="badge text-bg-light border">{{ n['kode_barang'] }}</span></td>
+                            <td class="fw-semibold">
+                                {{ n['nama_barang'] }}
+                                <div class="text-secondary small fw-normal">stok {{ n['stok'] }} unit (minimum {{ n['stok_minimum'] }})</div>
+                            </td>
+                            <td class="small">{{ n['pesan'] }}</td>
+                            <td>
+                                {% if n['status_baca'] == 0 %}
+                                    <span class="badge text-bg-primary">Belum dibaca</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Sudah dibaca</span>
+                                    {% if n['dibaca_pada'] %}<div class="text-secondary small">{{ n['dibaca_pada'] }}</div>{% endif %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-1">
+                                    {% if n['status_baca'] == 0 %}
+                                    <form method="post" action="{{ url_for('notifikasi.tandai_dibaca', notifikasi_id=n['id']) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Tandai sudah dibaca">
+                                            <i class="bi bi-check2"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    {% if current_user.is_admin %}
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Hapus notifikasi"
+                                            data-bs-toggle="modal" data-bs-target="#modal-hapus-notifikasi"
+                                            data-nama="{{ n['nama_barang'] }}"
+                                            data-url="{{ url_for('notifikasi.hapus_notifikasi', notifikasi_id=n['id']) }}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-secondary py-5">
+                                <i class="bi bi-check2-circle fs-1 d-block mb-2 text-success"></i>
+                                Tidak ada notifikasi yang cocok dengan filter.
+                                Semua pemantauan stok dan kondisi barang dalam keadaan baik.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% if total_halaman > 1 %}
+    <div class="card-footer bg-white py-3">
+        <nav aria-label="Navigasi halaman notifikasi">
+            <ul class="pagination pagination-sm mb-0 justify-content-center">
+                <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('notifikasi.daftar_notifikasi', kategori=kategori, status=status, q=q, page=page-1) }}">&laquo;</a>
+                </li>
+                {% for nomor in range(1, total_halaman + 1) %}
+                <li class="page-item {% if nomor == page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('notifikasi.daftar_notifikasi', kategori=kategori, status=status, q=q, page=nomor) }}">{{ nomor }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if page >= total_halaman %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('notifikasi.daftar_notifikasi', kategori=kategori, status=status, q=q, page=page+1) }}">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ===== Modal konfirmasi hapus notifikasi (admin) ===== -->
+{% if current_user.is_admin %}
+<div class="modal fade" id="modal-hapus-notifikasi" tabindex="-1" aria-labelledby="judul-modal-hapus-notifikasi" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="judul-modal-hapus-notifikasi">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>Konfirmasi Hapus Notifikasi
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Hapus notifikasi untuk barang <strong id="nama-notifikasi-hapus"></strong>?</p>
+                <p class="text-secondary small mb-0">
+                    Notifikasi akan hilang dari riwayat. Peringatan dapat muncul kembali
+                    secara otomatis bila kondisi stok/kondisi barang masih memenuhi kriteria.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <form method="post" id="form-hapus-notifikasi" action="">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Ya, Hapus</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

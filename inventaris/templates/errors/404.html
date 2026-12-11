@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Halaman Tidak Ditemukan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center py-5">
+    <div class="text-center">
+        <i class="bi bi-compass fs-1 text-warning d-block mb-3"></i>
+        <h1 class="h3 fw-bold">404 &mdash; Halaman Tidak Ditemukan</h1>
+        <p class="text-secondary mb-4">
+            Halaman yang Anda cari tidak tersedia atau alamatnya salah.<br>
+            Periksa kembali menu di sidebar atau kembali ke halaman utama.
+        </p>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

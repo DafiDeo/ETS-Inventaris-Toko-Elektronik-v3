@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%232f6fd6'/><text x='8' y='12' font-size='9' fill='white' text-anchor='middle' font-family='Arial'>IB</text></svg>">
+    <title>Login - {{ nama_sistem }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="halaman-login">
+    <div class="login-wrapper">
+        <div class="card login-card shadow-lg border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="brand-ikon login-ikon d-inline-flex"><i class="bi bi-boxes"></i></span>
+                    <h1 class="h4 fw-bold mt-3 mb-1">Inventaris Toko</h1>
+                    <p class="text-secondary small mb-0">{{ nama_sistem }}</p>
+                </div>
+
+                <!-- Notifikasi keberhasilan / kegagalan -->
+                {% with pesan_flash = get_flashed_messages(with_categories=true) %}
+                    {% for kategori, teks in pesan_flash %}
+                        <div class="alert alert-{{ kategori }} alert-dismissible fade show small" role="alert">
+                            <i class="bi {% if kategori == 'success' %}bi-check-circle-fill{% elif kategori == 'info' %}bi-info-circle-fill{% else %}bi-exclamation-triangle-fill{% endif %} me-2"></i>{{ teks }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                        </div>
+                    {% endfor %}
+                {% endwith %}
+
+                <form method="post" class="form-validasi" novalidate action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   value="{{ username }}" required autofocus
+                                   autocomplete="username" placeholder="masukkan username">
+                            <div class="invalid-feedback">Username wajib diisi.</div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   required autocomplete="current-password" placeholder="masukkan password">
+                            <button type="button" class="btn btn-outline-secondary" id="tombol-lihat-password"
+                                    aria-label="Tampilkan atau sembunyikan password" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <div class="invalid-feedback">Password wajib diisi.</div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Sistem
+                    </button>
+                </form>
+
+                
+            </div>
+            <div class="card-footer bg-white text-center py-3 small text-secondary">
+                &copy; {{ tahun_sekarang }} {{ nama_sistem }}
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

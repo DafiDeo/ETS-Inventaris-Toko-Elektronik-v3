@@ -1,0 +1,14 @@
+# File yang tidak dikirim ke build context Docker
+.git
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+env/
+.env          # kredensial asli TIDAK ikut di-image (kirim lewat --env-file)
+inventaris.db # database lokal tidak ikut di-image (pakai volume)
+*.db
+*.log
+tests/
+README.md

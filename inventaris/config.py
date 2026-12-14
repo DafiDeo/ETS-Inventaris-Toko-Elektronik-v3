@@ -12,12 +12,12 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def _env_bool(nama: str, default: str = "0") -> bool:
-    """Membaca environment variable boolean ('1'/'true' = True)."""
+    # Membaca environment variable boolean ('1'/'true' = True)."""
     return os.environ.get(nama, default).strip().lower() in ("1", "true", "yes", "ya")
 
 
 class Config:
-    """Konfigurasi dasar aplikasi (bisa diwariskan untuk konfigurasi uji)."""
+    # Konfigurasi dasar aplikasi (bisa diwariskan untuk konfigurasi uji)."""
 
     # ------
     # Aplikasi

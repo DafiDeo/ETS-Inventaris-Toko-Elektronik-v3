@@ -1,50 +1,51 @@
-"""Blueprint REST API versi 1 (JSON) — endpoint /api/v1/...
-
-Standar implementasi:
-- Format pertukaran data: JSON (request body dan response body).
-- HTTP status code yang sesuai:
-    200 OK                -> GET/PUT/DELETE berhasil, POST logout berhasil
-    201 Created           -> POST berhasil membuat data baru
-    400 Bad Request       -> input tidak valid / JSON rusak
-    401 Unauthorized      -> belum login / token salah (atau username/password salah)
-    403 Forbidden         -> login tetapi role tidak berhak
-    404 Not Found         -> data tidak ditemukan
-    405 Method Not Allowed-> metode HTTP tidak didukung endpoint
-    409 Conflict          -> transaksi keluar melebihi stok / kode barang kembar
-- Autentikasi DUA MODE (endpoint terlindungi keduanya):
-    1. JWT (utama untuk klien non-browser): POST /api/v1/auth/token
-       mengembalikan access token HS256, lalu kirim header
-       `Authorization: Bearer <token>` pada setiap request.
-    2. Session cookie (kompatibilitas lama): POST /api/v1/auth/login
-       membuat session; cookie otomatis dikelola Postman/HTTP client.
-   Bila klien mengirim header Authorization, session diabaikan.
-- Otorisasi: role-based (admin/staff) sama seperti halaman web; role
-  diambil dari session atau klaim token lalu divalidasi ke database.
-- Proteksi CSRF di blueprint ini di-exempt karena bukan form HTML; endpoint
-  tetap wajib autentikasi, dan halaman web tetap dilindungi CSRF token.
-
-Endpoint:
-  POST   /api/v1/auth/token        login API, mengembalikan JWT access token
-  POST   /api/v1/auth/login        login, membuat session (kompatibilitas)
-  POST   /api/v1/auth/logout       logout session
-  GET    /api/v1/auth/me           info pengguna yang sedang login
-  GET    /api/v1/barang            daftar barang (filter q/kategori/kondisi + pagination)
-  POST   /api/v1/barang            tambah barang                (admin)
-  GET    /api/v1/barang/<id>       detail barang
-  PUT    /api/v1/barang/<id>       ubah barang                  (admin)
-  DELETE /api/v1/barang/<id>       hapus barang                 (admin)
-  GET    /api/v1/transaksi         daftar transaksi (filter jenis/tanggal/barang)
-  POST   /api/v1/transaksi         catat transaksi masuk/keluar
-  DELETE /api/v1/transaksi/<id>    hapus transaksi + koreksi stok (admin)
-  GET    /api/v1/laporan/ringkasan ringkasan inventaris (kompatibilitas lama;
-                                   modul utama kini Notifikasi)
-  GET    /api/v1/notifikasi        daftar notifikasi (filter kategori/status/q)
-  GET    /api/v1/notifikasi/ringkasan  ringkasan jumlah notifikasi per kategori
-  POST   /api/v1/notifikasi/<id>/tandai-dibaca     tandai satu notifikasi dibaca
-  POST   /api/v1/notifikasi/tandai-semua-dibaca   tandai semua dibaca
-  DELETE /api/v1/notifikasi/<id>   hapus notifikasi              (admin)
-  POST   /api/v1/notifikasi/periksa  jalankan pemeriksaan stok & kondisi (admin)
-"""
+# Blueprint REST API versi 1 (JSON) — endpoint /api/v1/...
+#
+# Standar implementasi:
+# - Format pertukaran data: JSON (request body dan response body).
+# - HTTP status code yang sesuai:
+#     200 OK                -> GET/PUT/DELETE berhasil, POST logout berhasil
+#     201 Created           -> POST berhasil membuat data baru
+#     400 Bad Request       -> input tidak valid / JSON rusak
+#     401 Unauthorized      -> belum login / token salah (atau username/password salah)
+#     403 Forbidden         -> login tetapi role tidak berhak
+#     404 Not Found         -> data tidak ditemukan
+#     405 Method Not Allowed-> metode HTTP tidak didukung endpoint
+#     409 Conflict          -> transaksi keluar melebihi stok / kode barang kembar
+#
+# - Autentikasi DUA MODE (endpoint terlindungi keduanya):
+#     1. JWT (utama untuk klien non-browser): POST /api/v1/auth/token
+#        mengembalikan access token HS256, lalu kirim header
+#        `Authorization: Bearer <token>` pada setiap request.
+#     2. Session cookie (kompatibilitas lama): POST /api/v1/auth/login
+#        membuat session; cookie otomatis dikelola Postman/HTTP client.
+#    Bila klien mengirim header Authorization, session diabaikan.
+#
+# - Otorisasi: role-based (admin/staff) sama seperti halaman web; role
+#   diambil dari session atau klaim token lalu divalidasi ke database.
+# - Proteksi CSRF di blueprint ini di-exempt karena bukan form HTML; endpoint
+#   tetap wajib autentikasi, dan halaman web tetap dilindungi CSRF token.
+#
+# Endpoint:
+#   POST   /api/v1/auth/token        login API, mengembalikan JWT access token
+#   POST   /api/v1/auth/login        login, membuat session (kompatibilitas)
+#   POST   /api/v1/auth/logout       logout session
+#   GET    /api/v1/auth/me           info pengguna yang sedang login
+#   GET    /api/v1/barang            daftar barang (filter q/kategori/kondisi + pagination)
+#   POST   /api/v1/barang            tambah barang                (admin)
+#   GET    /api/v1/barang/<id>       detail barang
+#   PUT    /api/v1/barang/<id>       ubah barang                  (admin)
+#   DELETE /api/v1/barang/<id>       hapus barang                 (admin)
+#   GET    /api/v1/transaksi         daftar transaksi (filter jenis/tanggal/barang)
+#   POST   /api/v1/transaksi         catat transaksi masuk/keluar
+#   DELETE /api/v1/transaksi/<id>    hapus transaksi + koreksi stok (admin)
+#   GET    /api/v1/laporan/ringkasan ringkasan inventaris (kompatibilitas lama;
+#                                    modul utama kini Notifikasi)
+#   GET    /api/v1/notifikasi        daftar notifikasi (filter kategori/status/q)
+#   GET    /api/v1/notifikasi/ringkasan  ringkasan jumlah notifikasi per kategori
+#   POST   /api/v1/notifikasi/<id>/tandai-dibaca     tandai satu notifikasi dibaca
+#   POST   /api/v1/notifikasi/tandai-semua-dibaca   tandai semua dibaca
+#   DELETE /api/v1/notifikasi/<id>   hapus notifikasi              (admin)
+#   POST   /api/v1/notifikasi/periksa  jalankan pemeriksaan stok & kondisi (admin)
 
 from datetime import date
 
@@ -80,7 +81,7 @@ PESAN_401 = (
 # Pembantu respons JSON
 # 
 def respons_error(status, pesan, detail=None):
-    """Membangun respons JSON untuk kegagalan dengan format konsisten."""
+    # Membangun respons JSON untuk kegagalan dengan format konsisten."""
     isi = {"sukses": False, "pesan": pesan}
     if detail:
         isi["detail"] = detail
@@ -88,7 +89,7 @@ def respons_error(status, pesan, detail=None):
 
 
 def respons_sukses(status, pesan=None, **tambahan):
-    """Membangun respons JSON untuk keberhasilan dengan format konsisten."""
+    # Membangun respons JSON untuk keberhasilan dengan format konsisten."""
     isi = {"sukses": True}
     if pesan:
         isi["pesan"] = pesan
@@ -97,16 +98,16 @@ def respons_sukses(status, pesan=None, **tambahan):
 
 
 def autentikasi_request_api():
-    """Menentukan pengguna yang sedang mengakses API.
+    # Menentukan pengguna yang sedang mengakses API.
+#
+# Urutan pengecekan:
+# 1. Header `Authorization: Bearer <JWT>` — bila ada, session diabaikan
+#    dan token wajib valid (token salah -> None, diproses sebagai 401).
+# 2. Session Flask-Login (mode kompatibilitas, dipertahankan dari versi
+#    sebelumnya agar klien lama tetap berfungsi).
+#
+# :returns: tuple (pengguna_atau_None, pesan_error_atau_None).
 
-    Urutan pengecekan:
-    1. Header `Authorization: Bearer <JWT>` — bila ada, session diabaikan
-       dan token wajib valid (token salah -> None, diproses sebagai 401).
-    2. Session Flask-Login (mode kompatibilitas, dipertahankan dari versi
-       sebelumnya agar klien lama tetap berfungsi).
-
-    :returns: tuple (pengguna_atau_None, pesan_error_atau_None).
-    """
     header = request.headers.get("Authorization", "")
 
     if header.startswith("Bearer "):
@@ -121,7 +122,7 @@ def autentikasi_request_api():
 
 
 def wajib_login_api(view):
-    """Decorator: endpoint wajib terautentikasi (JWT Bearer ATAU session)."""
+    # Decorator: endpoint wajib terautentikasi (JWT Bearer ATAU session)."""
     from functools import wraps
 
     @wraps(view)
@@ -137,7 +138,7 @@ def wajib_login_api(view):
 
 
 def wajib_admin_api(view):
-    """Decorator: endpoint wajib terautentikasi DAN ber-role admin."""
+    # Decorator: endpoint wajib terautentikasi DAN ber-role admin."""
     from functools import wraps
 
     @wraps(view)
@@ -154,7 +155,7 @@ def wajib_admin_api(view):
 
 
 def isi_json():
-    """Mengambil body JSON aman; mengembalikan (dict, pesan_error|None)."""
+    # Mengambil body JSON aman; mengembalikan (dict, pesan_error|None)."""
     data = request.get_json(silent=True)
     if data is None:
         return None, "Body request harus berupa JSON yang valid dengan Content-Type: application/json."
@@ -164,7 +165,7 @@ def isi_json():
 
 
 def baris_barang_json(b):
-    """Mengubah baris tabel barang menjadi dict JSON rapi."""
+    # Mengubah baris tabel barang menjadi dict JSON rapi."""
     return {
         "id": b["id"],
         "kode_barang": b["kode_barang"],
@@ -181,7 +182,7 @@ def baris_barang_json(b):
 
 
 def baris_notifikasi_json(n):
-    """Mengubah baris tabel notifikasi menjadi dict JSON rapi."""
+    # Mengubah baris tabel notifikasi menjadi dict JSON rapi."""
     return {
         "id": n["id"],
         "jenis": n["jenis"],
@@ -199,7 +200,7 @@ def baris_notifikasi_json(n):
 
 
 def baris_transaksi_json(t):
-    """Mengubah baris tabel transaksi menjadi dict JSON rapi."""
+    # Mengubah baris tabel transaksi menjadi dict JSON rapi."""
     hasil = {
         "id": t["id"],
         "barang_id": t["barang_id"],
@@ -222,19 +223,19 @@ def baris_transaksi_json(t):
 # ======================================================================
 @api_bp.post("/auth/token")
 def api_token():
-    """Login API berbasis JWT: body JSON {"username": "...", "password": "..."}.
+# Login API berbasis JWT: body JSON {"username": "...", "password": "..."}.
+#
+# Respons 200:
+# {
+#   "sukses": true,
+#   "token": "<JWT-HS256>",
+#   "token_type": "Bearer",
+#   "expired_in": 3600,          (detik)
+#   "user": {"id", "username", "nama_lengkap", "role"}
+# }
+#
+# Gunakan token pada header: Authorization: Bearer <token>
 
-    Respons 200:
-    {
-      "sukses": true,
-      "token": "<JWT-HS256>",
-      "token_type": "Bearer",
-      "expired_in": 3600,          (detik)
-      "user": {"id", "username", "nama_lengkap", "role"}
-    }
-
-    Gunakan token pada header: Authorization: Bearer <token>
-    """
     data, error = isi_json()
     if error:
         return respons_error(400, error)

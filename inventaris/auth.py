@@ -1,21 +1,20 @@
-"""Blueprint Authentication dan Manajemen Pengguna.
-
-Halaman:
-- GET/POST /login            : halaman login (username + password).
-- POST    /logout            : logout (hanya POST agar tidak bisa dipicu link GET).
-- GET     /pengguna          : daftar pengguna (admin).
-- GET/POST /pengguna/tambah  : registrasi pengguna baru oleh admin (admin).
-- GET/POST /pengguna/edit/<id>  : ubah data pengguna + reset password (admin).
-- POST    /pengguna/hapus/<id>  : hapus pengguna (admin).
-
-Catatan keamanan:
-- Password disimpan sebagai hash Werkzeug (scrypt/pbkdf2), tidak pernah teks asli.
-- Registrasi mandiri TIDAK dibuka ke publik; akun dibuat oleh admin melalui
-  menu Kelola Pengguna agar pemberian role terkontrol (keputusan desain,
-  dijelaskan di README).
-- Flask-Login mengelola session: session baru setelah login, cookie HttpOnly,
-  SameSite=Lax (lihat config.py), dan user non-aktif otomatis dianggap logout.
-"""
+# Blueprint Authentication dan Manajemen Pengguna.
+#
+# Halaman:
+# - GET/POST /login            : halaman login (username + password).
+# - POST    /logout            : logout (hanya POST agar tidak bisa dipicu link GET).
+# - GET     /pengguna          : daftar pengguna (admin).
+# - GET/POST /pengguna/tambah  : registrasi pengguna baru oleh admin (admin).
+# - GET/POST /pengguna/edit/<id>  : ubah data pengguna + reset password (admin).
+# - POST    /pengguna/hapus/<id>  : hapus pengguna (admin).
+#
+# Catatan keamanan:
+# - Password disimpan sebagai hash Werkzeug (scrypt/pbkdf2), tidak pernah teks asli.
+# - Registrasi mandiri TIDAK dibuka ke publik; akun dibuat oleh admin melalui
+#   menu Kelola Pengguna agar pemberian role terkontrol (keputusan desain,
+#   dijelaskan di README).
+# - Flask-Login mengelola session: session baru setelah login, cookie HttpOnly,
+#   SameSite=Lax (lihat config.py), dan user non-aktif otomatis dianggap logout.
 
 from flask import (
     Blueprint, current_app, flash, redirect, render_template, request, url_for,
@@ -39,7 +38,7 @@ login_manager = LoginManager()
 
 
 class Pengguna(UserMixin):
-    """Model pengguna untuk Flask-Login, membungkus baris tabel pengguna."""
+    # Model pengguna untuk Flask-Login, membungkus baris tabel pengguna.
 
     def __init__(self, baris):
         self.id = str(baris["id"])          # Flask-Login mengharapkan id berupa string
@@ -61,14 +60,14 @@ class Pengguna(UserMixin):
 
     @staticmethod
     def dari_id(pengguna_id):
-        """Mengambil pengguna dari database berdasarkan id (None bila tak ada)."""
+        # Mengambil pengguna dari database berdasarkan id (None bila tak ada).
         baris = query_satu("SELECT * FROM pengguna WHERE id = ?", (pengguna_id,))
         return Pengguna(baris) if baris else None
 
 
 @login_manager.user_loader
 def muat_pengguna(pengguna_id):
-    """Callback Flask-Login: memuat ulang pengguna dari id di session."""
+    # Callback Flask-Login: memuat ulang pengguna dari id di session.
     return Pengguna.dari_id(pengguna_id)
 
 
@@ -84,7 +83,7 @@ def login():
 
 
 def _proses_login():
-    """Logika bersama halaman login: tampilkan formulir & proses POST."""
+    # Logika bersama halaman login: tampilkan formulir & proses POST.
     username = ""
     if request.method == "POST":
         username, password, daftar_error = validasi_login(request.form)
@@ -130,7 +129,7 @@ def _proses_login():
 
 
 def render_halaman_login(username=""):
-    """Merender halaman login (dipakai di /login maupun di halaman utama /)."""
+    # Merender halaman login (dipakai di /login maupun di halaman utama /).
     return render_template(
         "login.html",
         username=username,
@@ -144,7 +143,7 @@ def render_halaman_login(username=""):
 @auth_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
-    """Logout: menghapus session pengguna. Hanya menerima POST (aman dari GET link)."""
+    # Logout: menghapus session pengguna. Hanya menerima POST (aman dari GET link).
     logout_user()
     flash("Anda telah keluar dari sistem. Terima kasih!", "success")
     return redirect(url_for("auth.login"))
@@ -157,7 +156,7 @@ def logout():
 @login_required
 @admin_required
 def daftar_pengguna():
-    """Daftar seluruh pengguna sistem beserta role dan status aktif."""
+    # Daftar seluruh pengguna sistem beserta role dan status aktif.
     pengguna_all = query_banyak(
         """
         SELECT p.*,
@@ -173,7 +172,7 @@ def daftar_pengguna():
 @login_required
 @admin_required
 def tambah_pengguna():
-    """Registrasi pengguna baru oleh admin (alternatif registrasi mandiri)."""
+    # Registrasi pengguna baru oleh admin (alternatif registrasi mandiri).
     if request.method == "POST":
         data, daftar_error = validasi_form_pengguna(request.form, mode="tambah")
 
@@ -223,7 +222,7 @@ def tambah_pengguna():
 @login_required
 @admin_required
 def edit_pengguna(pengguna_id):
-    """Mengubah data pengguna: nama, email, role, status aktif, dan password."""
+    # Mengubah data pengguna: nama, email, role, status aktif, dan password.
     baris = query_satu("SELECT * FROM pengguna WHERE id = ?", (pengguna_id,))
     if baris is None:
         flash("Pengguna yang ingin diedit tidak ditemukan.", "danger")
@@ -312,14 +311,12 @@ def edit_pengguna(pengguna_id):
 @login_required
 @admin_required
 def hapus_pengguna(pengguna_id):
-    """Menghapus pengguna (POST saja).
-
-    Proteksi:
-    - Admin tidak dapat menghapus akunnya sendiri.
-    - Admin terakhir tidak dapat dihapus.
-    - Riwayat transaksi milik pengguna tetap dipertahankan (user_id menjadi
-      kosong/NULL) agar laporan tidak kehilangan data historis.
-    """
+# Menghapus pengguna (POST saja).
+# Proteksi:
+# - Admin tidak dapat menghapus akunnya sendiri.
+# - Admin terakhir tidak dapat dihapus.
+# - Riwayat transaksi milik pengguna tetap dipertahankan (user_id menjadi
+#   kosong/NULL) agar laporan tidak kehilangan data historis.
     if current_user.id == str(pengguna_id):
         flash("Anda tidak dapat menghapus akun Anda sendiri.", "danger")
         return redirect(url_for("auth.daftar_pengguna"))

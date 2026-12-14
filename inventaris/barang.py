@@ -1,14 +1,13 @@
-"""Blueprint Manajemen Data Barang (CRUD) — mempertahankan seluruh perilaku lama.
-
-Pembagian hak akses:
-- Semua pengguna yang login  : melihat dan mencari/memfilter data barang.
-- Hanya admin                : menambah, mengedit, dan menghapus barang.
-
-Tambahan integrasi modul Notifikasi & Peringatan Stok:
-- Setiap barang memiliki batas minimum stok sendiri (stok_minimum).
-- Penambahan/perubahan barang otomatis menyinkronkan notifikasi stok dan
-  kondisi barang; penghapusan barang otomatis menghapus notifikasinya.
-"""
+# Blueprint Manajemen Data Barang (CRUD) — mempertahankan seluruh perilaku lama.
+#
+# Pembagian hak akses:
+# - Semua pengguna yang login  : melihat dan mencari/memfilter data barang.
+# - Hanya admin                : menambah, mengedit, dan menghapus barang.
+#
+# Tambahan integrasi modul Notifikasi & Peringatan Stok:
+# - Setiap barang memiliki batas minimum stok sendiri (stok_minimum).
+# - Penambahan/perubahan barang otomatis menyinkronkan notifikasi stok dan
+#   kondisi barang; penghapusan barang otomatis menghapus notifikasinya.
 
 from datetime import date
 
@@ -25,14 +24,14 @@ barang_bp = Blueprint("barang", __name__)
 
 
 def ambil_barang(barang_id):
-    """Mengambil satu data barang berdasarkan ID. Mengembalikan None jika tidak ada."""
+    # Mengambil satu data barang berdasarkan ID. Mengembalikan None jika tidak ada.
     return query_satu("SELECT * FROM barang WHERE id = ?", (barang_id,))
 
 
 @barang_bp.route("/barang")
 @login_required
 def data_barang():
-    """Menampilkan tabel data barang dengan pencarian dan filter."""
+    # Menampilkan tabel data barang dengan pencarian dan filter.
     q = (request.args.get("q") or "").strip()
     kategori = (request.args.get("kategori") or "").strip()
     kondisi = (request.args.get("kondisi") or "").strip()
@@ -74,7 +73,7 @@ def data_barang():
 @login_required
 @admin_required
 def tambah_barang():
-    """Menampilkan formulir (GET) dan memproses penambahan (POST) barang baru."""
+    # Menampilkan formulir (GET) dan memproses penambahan (POST) barang baru.
     if request.method == "POST":
         data, daftar_error = validasi_form_barang(request.form)
 
@@ -141,7 +140,7 @@ def tambah_barang():
 @login_required
 @admin_required
 def edit_barang(barang_id):
-    """Menampilkan formulir (GET) dan memproses perubahan (POST) data barang."""
+    # Menampilkan formulir (GET) dan memproses perubahan (POST) data barang.
     barang = ambil_barang(barang_id)
     if barang is None:
         flash("Barang yang ingin diedit tidak ditemukan.", "danger")
@@ -214,12 +213,12 @@ def edit_barang(barang_id):
 @login_required
 @admin_required
 def hapus_barang(barang_id):
-    """Menghapus data barang (POST saja).
+    # Menghapus data barang (POST saja).
 
-    Hanya menerima metode POST (penghapusan tidak boleh dilakukan melalui
-    tautan GET demi keamanan data). Riwayat transaksi barang ikut dihapus
-    agar data tetap konsisten — perilaku sama seperti proyek ETS.
-    """
+    # Hanya menerima metode POST (penghapusan tidak boleh dilakukan melalui
+    # tautan GET demi keamanan data). Riwayat transaksi barang ikut dihapus
+    # agar data tetap konsisten — perilaku sama seperti proyek ETS.
+    
     barang = ambil_barang(barang_id)
     if barang is None:
         flash("Barang yang ingin dihapus tidak ditemukan.", "danger")

@@ -1,18 +1,4 @@
-"""Pengujian terhadap PostgreSQL SUNGGUHAN (embedded via pgserver).
 
-Pengujian di file ini menjalankan aplikasi langsung di atas PostgreSQL untuk
-memastikan kompatibilitas penuh sebelum di-deploy ke Supabase:
-- pembuatan skema & migrasi terlacak (schema_migrations),
-- idempotensi migrasi,
-- CRUD/transaksi/notifikasi lewat REST API di atas PostgreSQL,
-- perilaku pencarian ILIKE (huruf besar/kecil konsisten dengan SQLite),
-- integritas foreign key,
-- endpoint health check,
-- migrasi data SQLite lama -> PostgreSQL (scripts/migrasi_sqlite_ke_postgres).
-
-Seluruh uji otomatis DILEWATI (skip) bila pgserver/psycopg2 tidak terpasang,
-sehingga suite pengujian biasa tetap berjalan pada lingkungan tanpa PostgreSQL.
-"""
 
 import sqlite3 as modul_sqlite
 import uuid

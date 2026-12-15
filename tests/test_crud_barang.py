@@ -1,4 +1,4 @@
-"""Uji CRUD data barang (halaman web) dengan hak akses dan validasi."""
+# Uji CRUD data barang (halaman web) dengan hak akses dan validasi.
 
 DATA_BARU = {
     "kode_barang": "INV-100",
